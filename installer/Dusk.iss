@@ -26,6 +26,8 @@ SetupIconFile=..\src\Dusk\Assets\dusk.ico
 UninstallDisplayIcon={app}\Dusk.exe
 UninstallDisplayName=Dusk
 WizardStyle=modern dynamic
+WizardSmallImageFile=small-light-55.bmp,small-light-110.bmp
+WizardSmallImageFileDynamicDark=small-dark-55.bmp,small-dark-110.bmp
 DisableWelcomePage=yes
 DisableReadyPage=yes
 DisableDirPage=yes
@@ -39,6 +41,10 @@ RestartApplications=no
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
+
+[Messages]
+en.ReadyLabel2b=Click Install to continue.
+tr.ReadyLabel2b=Kurmak için Kur'a tıkla.
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
