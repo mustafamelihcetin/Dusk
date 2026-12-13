@@ -1,4 +1,4 @@
-# Draws the app icon (a crescent moon on a night-blue squircle) into a
+﻿# Draws the app icon (a crescent moon on a night-blue squircle) into a
 # multi-size .ico. Every size is drawn at 4x and downsampled, and every edge
 # is anti-aliased, so the icon stays crisp at any desktop scale.
 # Run once; the output is committed.
@@ -15,7 +15,7 @@ function New-Frame([int]$size) {
     $g.Clear([System.Drawing.Color]::Transparent)
 
     # Rounded square
-    $m = [single]($s * 0.04); $w = [single]($s - 2 * $m); $d = [single]($s * 0.45)
+    $m = [single]($s * 0.01); $w = [single]($s - 2 * $m); $d = [single]($s * 0.45)
     $sq = New-Object System.Drawing.Drawing2D.GraphicsPath
     $sq.AddArc($m, $m, $d, $d, 180, 90)
     $sq.AddArc($m + $w - $d, $m, $d, $d, 270, 90)
@@ -27,6 +27,7 @@ function New-Frame([int]$size) {
         ([System.Drawing.Color]::FromArgb(255, 78, 88, 204)),
         ([System.Drawing.Color]::FromArgb(255, 22, 27, 72)), 90
     $g.FillPath($bg, $sq)
+    $g.TranslateTransform([single]($s / 2), [single]($s / 2)); $g.ScaleTransform(1.15, 1.15); $g.TranslateTransform([single](-$s / 2), [single](-$s / 2))
 
     # Crescent: a white disc, then the same background painted over an offset
     # disc. Both are anti-aliased paths, unlike a Region, so edges are smooth.
