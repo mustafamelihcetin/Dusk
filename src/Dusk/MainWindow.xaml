@@ -19,6 +19,7 @@
                 <Grid x:Name="ActionBar" />
             </Border>
 
+
             <!-- Dial -->
             <Grid Width="300" Height="300" Margin="0,22,0,6" HorizontalAlignment="Center">
                 <c:Dial x:Name="Dial"
@@ -38,6 +39,8 @@
             </Grid>
 
             <!-- Quick picks -->
+            <ComboBox x:Name="AppBox" Margin="0,4,0,0" HorizontalAlignment="Stretch" FontSize="13"
+                      Visibility="Collapsed" DropDownOpened="AppBox_Opened" SelectionChanged="AppBox_Changed" />
             <StackPanel x:Name="Presets" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
                 <Button Style="{StaticResource ChipStyle}" x:Name="Preset15" Tag="15" Click="Preset_Click" />
                 <Button Style="{StaticResource ChipStyle}" x:Name="Preset30" Tag="30" Click="Preset_Click" />
@@ -62,8 +65,50 @@
                 </Grid>
             </Grid>
 
-            <!-- Safety option -->
-            <CheckBox x:Name="ForceBox" Margin="2,16,0,0" FontSize="13" />
+            <!-- Quiet footer: more options on the left, language on the right. -->
+            <Grid Margin="0,14,0,0">
+                <Button x:Name="MoreButton" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Padding="6,2" MinWidth="0" FontSize="12" Cursor="Hand"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                        Click="More_Click" />
+                <Button x:Name="LangButton" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Padding="6,2" MinWidth="0" FontSize="12" Cursor="Hand"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                        Click="Lang_Click" />
+            </Grid>
+
+            <!-- Everything beyond "drag the dial and go" lives here, closed by default. -->
+            <StackPanel x:Name="MorePanel" Visibility="Collapsed" Margin="0,6,0,0">
+                <ComboBox x:Name="TriggerBox" HorizontalAlignment="Stretch" FontSize="13"
+                          SelectionChanged="Trigger_Changed" />
+                <CheckBox x:Name="ForceBox" FontSize="13" Margin="2,12,0,0" HorizontalAlignment="Left" />
+            <TextBlock x:Name="ForceNote" Margin="30,2,0,0" FontSize="12"
+                       Foreground="{DynamicResource SystemFillColorCautionBrush}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=ForceBox}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <!-- Repeating schedule -->
+            <StackPanel x:Name="ScheduleRow" Orientation="Horizontal" Margin="2,12,0,0">
+                <CheckBox x:Name="ScheduleBox" FontSize="13" VerticalAlignment="Center" MinWidth="0"
+                          Click="Schedule_Edited" />
+                <TextBox x:Name="ScheduleTime" Width="62" Margin="4,0,8,0" FontSize="13" VerticalAlignment="Center"
+                         TextAlignment="Center" MaxLength="5" LostFocus="Schedule_Edited" />
+            </StackPanel>
+            <StackPanel x:Name="DayChips" Orientation="Horizontal" Margin="30,6,0,0" />
+            <TextBlock x:Name="ScheduleNote" Margin="30,2,0,0" FontSize="12"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+            </StackPanel>
 
             <TextBlock x:Name="Notice" Margin="2,12,0,0" FontSize="12.5" TextWrapping="Wrap"
                        Visibility="Collapsed" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />

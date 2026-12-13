@@ -29,7 +29,7 @@ static class AutoUpdate
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((_, _) => Start()));
 
     static bool _started;
-    static void Start()
+    internal static void Start()
     {
         if (_started) return;
         _started = true;

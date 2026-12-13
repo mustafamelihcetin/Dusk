@@ -31,14 +31,36 @@ Most timers just run `shutdown /s /t 3600` and hope for the best. Dusk is built 
 - Tap the center to switch between a duration ("1 h 30 min") and a time of day ("23:45")
 - Quick picks: 15 min, 30 min, 1 h, 2 h
 - Keeps counting in the notification area when you close the window
-- English and Turkish, picked from your Windows display language
+- English and Turkish: follows your Windows language; switch any time with the small link at the bottom right, or start with `--lang en`
 - Screen-reader friendly: the dial is exposed as a slider
 - Event log at `%AppData%\Dusk\dusk.log`, so "why didn't it shut down last night?" always has an answer
 - Trial mode: `Dusk.exe --deneme` only logs what would happen
 
+Under **Options**:
+
+- **When I'm away:** after N minutes without keyboard or mouse. Doesn't count while a video keeps the screen on; moving the mouse during the warning calls it off.
+- **When an app closes:** once every process of the app has been gone for 10 seconds, so self-restarting updaters don't trigger it.
+- **When work is done:** once processor and network have stayed quiet (smoothed, under 10% CPU and 50 KB/s) for N minutes. Good for downloads and renders.
+- **Repeat:** on chosen days at a set time. The countdown starts 10 minutes early so you can cancel; a time missed while asleep is skipped. Dusk then starts in the tray with Windows.
+
+Every trigger ends in the same one-minute warning that never steals focus.
+
+## Command line
+
+```
+Dusk.exe --in 1h30m --action sleep
+Dusk.exe --at 23:45
+Dusk.exe --when-idle 20
+Dusk.exe --when-exit obs64
+Dusk.exe --when-quiet 10
+Dusk.exe --cancel
+```
+
+`--force` closes apps with unsaved work, `--tray` starts without a window. If Dusk is already running, the command goes to it.
+
 ## Install
 
-Download `Dusk.exe` from [Releases](../../releases) and run it. It needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+Download `Dusk-Setup-<version>.exe` from [Releases](../../releases) and run it. No admin rights or .NET install needed, and it updates itself from Releases.
 
 ## Build
 

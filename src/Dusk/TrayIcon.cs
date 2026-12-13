@@ -9,7 +9,7 @@ public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
     private readonly TimerController _timer;
-    private readonly Forms.ToolStripMenuItem _status, _extend, _cancel;
+    private readonly Forms.ToolStripMenuItem _status, _show, _extend, _cancel, _quit;
 
     public event EventHandler? ShowRequested;
     public event EventHandler? QuitRequested;
@@ -20,17 +20,19 @@ public sealed class TrayIcon : IDisposable
         var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/dusk.ico")).Stream;
         var menu = new Forms.ContextMenuStrip { ShowImageMargin = false };
         _status = new Forms.ToolStripMenuItem { Enabled = false };
-        _extend = new Forms.ToolStripMenuItem(Loc.TrayExtend, null, (_, _) => _timer.Extend(10));
-        _cancel = new Forms.ToolStripMenuItem(Loc.TrayCancel, null, (_, _) => _timer.Cancel("tray menu"));
+        _show = new Forms.ToolStripMenuItem("", null, (_, _) => ShowRequested?.Invoke(this, EventArgs.Empty));
+        _extend = new Forms.ToolStripMenuItem("", null, (_, _) => _timer.Extend(10));
+        _cancel = new Forms.ToolStripMenuItem("", null, (_, _) => _timer.Cancel("tray menu"));
+        _quit = new Forms.ToolStripMenuItem("", null, (_, _) => QuitRequested?.Invoke(this, EventArgs.Empty));
         menu.Items.AddRange(
         [
             _status,
             new Forms.ToolStripSeparator(),
-            new Forms.ToolStripMenuItem(Loc.TrayShow, null, (_, _) => ShowRequested?.Invoke(this, EventArgs.Empty)),
+            _show,
             _extend,
             _cancel,
             new Forms.ToolStripSeparator(),
-            new Forms.ToolStripMenuItem(Loc.TrayQuit, null, (_, _) => QuitRequested?.Invoke(this, EventArgs.Empty)),
+            _quit,
         ]);
 
         _icon = new Forms.NotifyIcon
@@ -44,6 +46,17 @@ public sealed class TrayIcon : IDisposable
             if (e.Button == Forms.MouseButtons.Left) ShowRequested?.Invoke(this, EventArgs.Empty);
         };
         _timer.Changed += (_, _) => Refresh();
+        ApplyTexts();
+    }
+
+    /// <summary>Re-reads every menu text; called again when the language changes.</summary>
+    public void ApplyTexts()
+    {
+        _show.Text = Loc.TrayShow;
+        _extend.Text = Loc.TrayExtend;
+        _cancel.Text = Loc.TrayCancel;
+        _quit.Text = Loc.TrayQuit;
+        _lastText = "";
         Refresh();
     }
 
@@ -53,7 +66,13 @@ public sealed class TrayIcon : IDisposable
     {
         var c = _timer.Current;
         string text;
-        if (c is null)
+        if (c is null && _timer.Watching is { } w)
+        {
+            var span = TimeText.Duration((int)Math.Round(w.Need.TotalMinutes));
+            text = $"Dusk · {Loc.Watching}\n{Loc.HappensWhen(w.Action, w.Kind, span, w.App)}";
+            if (text.Length > 127) text = text[..127];
+        }
+        else if (c is null)
         {
             text = Loc.TrayIdle;
         }
@@ -67,7 +86,8 @@ public sealed class TrayIcon : IDisposable
         _lastText = text;
         _icon.Text = text;
         _status.Text = text.Replace("\n", " · ");
-        _extend.Enabled = _cancel.Enabled = c is not null;
+        _extend.Enabled = c is not null;
+        _cancel.Enabled = _timer.IsRunning;
     }
 
     public void Balloon(string title, string text) =>

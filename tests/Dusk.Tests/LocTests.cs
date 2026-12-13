@@ -66,7 +66,8 @@ public class LocTests : IDisposable
     public void English_has_no_turkish_letters()
     {
         Loc.Current = Lang.En;
-        var all = typeof(Loc).GetProperties().Where(p => p.PropertyType == typeof(string) && p.GetMethod!.IsStatic)
+        // OtherLanguage* deliberately name Turkish in Turkish ("Türkçe").
+        var all = typeof(Loc).GetProperties().Where(p => p.PropertyType == typeof(string) && p.GetMethod!.IsStatic && !p.Name.StartsWith("OtherLanguage"))
             .Select(p => (string)p.GetValue(null)!)
             .Concat(Enum.GetValues<PowerAction>().SelectMany(a => new[]
                 { Loc.Label(a), Loc.Now(a), Loc.WarningHeadline(a), Loc.WarningDetail(a), Loc.HappensIn(a, "1 h") }))

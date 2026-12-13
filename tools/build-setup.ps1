@@ -1,6 +1,6 @@
 # Publishes self-contained Dusk (no .NET install needed) and builds the installer.
 # Output: artifacts\Dusk-Setup-<version>.exe
-param([string]$Version = "1.2.0", [string]$Iscc = "")
+param([string]$Version = "1.3.0", [string]$Iscc = "")
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path "$PSScriptRoot\.."
 $pub = Join-Path $root "artifacts\publish"

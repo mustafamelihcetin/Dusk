@@ -18,7 +18,7 @@ public partial class WarningWindow : Window
         _timer = timer;
         var action = timer.Current?.Action ?? PowerAction.Shutdown;
         Headline.Text = Loc.WarningHeadline(action);
-        Detail.Text = Loc.WarningDetail(action);
+        Detail.Text = timer.Watching?.Kind == TriggerKind.Idle ? Loc.WarningDetailIdle : Loc.WarningDetail(action);
         SnoozeButton.Content = Loc.Snooze10;
         CancelButton.Content = Loc.CancelTimer;
         NowButton.Content = Loc.Now(action);

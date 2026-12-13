@@ -26,7 +26,9 @@ public partial class App : Application
         _mutex = new Mutex(true, MutexName, out bool first);
         if (!first)
         {
-            try { EventWaitHandle.OpenExisting(ActivateEventName).Set(); } catch (WaitHandleCannotBeOpenedException) { }
+            // A command ("--in 30m", "--cancel") goes to the running Dusk; a plain launch brings it forward.
+            if (e.Args.Length == 0 || !CommandPipe.Send(e.Args))
+                try { EventWaitHandle.OpenExisting(ActivateEventName).Set(); } catch (WaitHandleCannotBeOpenedException) { }
             Shutdown();
             return;
         }
@@ -36,12 +38,15 @@ public partial class App : Application
             while (_activate.WaitOne()) Dispatcher.BeginInvoke(() => _main?.BringToFront());
         }) { IsBackground = true, Name = "Dusk.Activate" }.Start();
 
-        PowerService.DryRun = e.Args.Contains("--deneme", StringComparer.OrdinalIgnoreCase)
-            || Environment.GetEnvironmentVariable("DUSK_DENEME") == "1";
+        var options = StartupOptions.Parse(e.Args, Environment.GetEnvironmentVariable);
+        PowerService.DryRun = options.DryRun;
 
         var settings = Settings.Load(Settings.DefaultPath);
+        // Language: command line, then the in-app choice, then Windows.
+        if ((options.Language ?? settings.Language) is { } lang) Loc.Current = lang;
         _timer = new TimerController();
         _main = new MainWindow(_timer, settings);
+        _timer.SetSchedule(settings.Schedule);
         _tray = new TrayIcon(_timer);
 
         _tray.ShowRequested += (_, _) => _main.BringToFront();
@@ -62,11 +67,38 @@ public partial class App : Application
             _toldAboutTray = true;
             _tray.Balloon(Loc.BackgroundTitle, Loc.BackgroundText);
         };
+        _main.LanguageChanged += (_, _) => _tray.ApplyTexts();
+        _timer.Scheduled += (_, text) => _tray.Balloon("Dusk", text);
+        CommandPipe.Listen(args => Dispatcher.BeginInvoke(() => Run(Command.Parse(args), fromOutside: true)));
         _main.Closed += (_, _) => Quit();
 
         if (PowerService.DryRun)
             _main.ShowNotice(Loc.DryRunBanner);
-        _main.Show();
+        var command = Command.Parse(e.Args);
+        if (!command.Tray) _main.Show();
+        else AutoUpdate.Start(); // no window will load to start it
+        Run(command, fromOutside: false);
+    }
+
+    /// <summary>Carries out a command-line request, from this launch or a later one.</summary>
+    private void Run(Command c, bool fromOutside)
+    {
+        if (_timer is null || _main is null) return;
+        if (c.Error is not null)
+        {
+            Log.Write("Command refused: " + c.Error);
+            _main.BringToFront();
+            _main.ShowNotice(c.Error);
+            return;
+        }
+        if (c.Cancel) _timer.Cancel("command line");
+        string? error = null;
+        if (c.Kind != TriggerKind.Timer)
+            error = _timer.StartWatch(new Watch(c.Action, c.Kind, c.Span, c.App), c.Force);
+        else if (c.Starts)
+            _timer.StartSpan(c.Action, c.TimerSpan(DateTime.Now), c.Force, "command line");
+        if (error is not null) { _main.BringToFront(); _main.ShowNotice(error); }
+        else if (fromOutside && !c.Starts && !c.Cancel && !c.Tray) _main.BringToFront();
     }
 
     private void ShowWarning()
