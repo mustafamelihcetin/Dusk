@@ -30,6 +30,7 @@ WizardSmallImageFile=small-light-55.bmp,small-light-110.bmp
 WizardSmallImageFileDynamicDark=small-dark-55.bmp,small-dark-110.bmp
 DisableWelcomePage=yes
 DisableReadyPage=yes
+DisableFinishedPage=yes
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 ShowLanguageDialog=auto
@@ -43,8 +44,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 
 [Messages]
-en.ReadyLabel2b=Click Install to continue.
-tr.ReadyLabel2b=Kurmak için Kur'a tıkla.
+en.ReadyLabel2b=Click Install. It takes a few seconds, then Dusk opens by itself.
+tr.ReadyLabel2b=Kur'a tıkla. Birkaç saniye sürer, sonra Dusk kendiliğinden açılır.
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -54,7 +55,7 @@ Name: "{autoprograms}\Dusk"; Filename: "{app}\Dusk.exe"
 Name: "{autodesktop}\Dusk"; Filename: "{app}\Dusk.exe"
 
 [Run]
-Filename: "{app}\Dusk.exe"; Description: "{cm:LaunchProgram,Dusk}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Dusk.exe"; Flags: nowait skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
