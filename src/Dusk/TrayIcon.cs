@@ -9,7 +9,7 @@ public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
     private readonly TimerController _timer;
-    private readonly Forms.ToolStripMenuItem _status, _show, _extend, _cancel, _quit;
+    private TrayMenu? _menu;
 
     public event EventHandler? ShowRequested;
     public event EventHandler? QuitRequested;
@@ -18,46 +18,38 @@ public sealed class TrayIcon : IDisposable
     {
         _timer = timer;
         var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/dusk.ico")).Stream;
-        var menu = new Forms.ContextMenuStrip { ShowImageMargin = false };
-        _status = new Forms.ToolStripMenuItem { Enabled = false };
-        _show = new Forms.ToolStripMenuItem("", null, (_, _) => ShowRequested?.Invoke(this, EventArgs.Empty));
-        _extend = new Forms.ToolStripMenuItem("", null, (_, _) => _timer.Extend(10));
-        _cancel = new Forms.ToolStripMenuItem("", null, (_, _) => _timer.Cancel("tray menu"));
-        _quit = new Forms.ToolStripMenuItem("", null, (_, _) => QuitRequested?.Invoke(this, EventArgs.Empty));
-        menu.Items.AddRange(
-        [
-            _status,
-            new Forms.ToolStripSeparator(),
-            _show,
-            _extend,
-            _cancel,
-            new Forms.ToolStripSeparator(),
-            _quit,
-        ]);
-
         _icon = new Forms.NotifyIcon
         {
             Icon = new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize),
-            ContextMenuStrip = menu,
             Visible = true,
         };
-        _icon.MouseClick += (_, e) =>
+        _icon.MouseUp += (_, e) =>
         {
             if (e.Button == Forms.MouseButtons.Left) ShowRequested?.Invoke(this, EventArgs.Empty);
+            else if (e.Button == Forms.MouseButtons.Right) OpenMenu();
         };
         _timer.Changed += (_, _) => Refresh();
         ApplyTexts();
     }
 
-    /// <summary>Re-reads every menu text; called again when the language changes.</summary>
+    /// <summary>Re-reads the tooltip; called again when the language changes. The menu is built fresh on each open.</summary>
     public void ApplyTexts()
     {
-        _show.Text = Loc.TrayShow;
-        _extend.Text = Loc.TrayExtend;
-        _cancel.Text = Loc.TrayCancel;
-        _quit.Text = Loc.TrayQuit;
         _lastText = "";
         Refresh();
+    }
+
+    private void OpenMenu()
+    {
+        var c = _timer.Current;
+        TrayMenu.Open(ref _menu, new TrayMenu("Dusk", "pack://application:,,,/Assets/dusk.ico", _lastText.Replace("Dusk · ", "").Replace("\n", " · "),
+        [
+            new("\uE8A7", Loc.TrayShow, () => ShowRequested?.Invoke(this, EventArgs.Empty)),
+            new("\uE710", Loc.TrayExtend, () => _timer.Extend(10), c is not null),
+            new("\uE711", Loc.TrayCancel, () => _timer.Cancel("tray menu"), _timer.IsRunning),
+            null,
+            new("\uE8BB", Loc.TrayQuit, () => QuitRequested?.Invoke(this, EventArgs.Empty)),
+        ]));
     }
 
     private string _lastText = "";
@@ -85,9 +77,6 @@ public sealed class TrayIcon : IDisposable
         if (text == _lastText) return;
         _lastText = text;
         _icon.Text = text;
-        _status.Text = text.Replace("\n", " · ");
-        _extend.Enabled = c is not null;
-        _cancel.Enabled = _timer.IsRunning;
     }
 
     public void Balloon(string title, string text) =>
