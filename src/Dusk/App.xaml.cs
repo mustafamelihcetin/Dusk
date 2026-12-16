@@ -75,7 +75,7 @@ public partial class App : Application
         if (PowerService.DryRun)
             _main.ShowNotice(Loc.DryRunBanner);
         var command = Command.Parse(e.Args);
-        if (!command.Tray) _main.Show();
+        if (!command.Tray && !Autostart.StartedAtSignIn) _main.Show();
         else AutoUpdate.Start(); // no window will load to start it
         Run(command, fromOutside: false);
     }

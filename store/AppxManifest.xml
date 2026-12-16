@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <!-- Identity from Partner Center › Dusk – Shutdown Timer › Product identity (build-msix.ps1 -IdentityName). -->
+  <Identity Name="$IDENTITY$" Publisher="CN=0CE0DA3A-4394-4025-8223-4D9E74FB7BE7" Version="$VERSION$" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Dusk – Shutdown Timer</DisplayName>
+    <PublisherDisplayName>Malthen</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="tr-tr" />
+  </Resources>
+  <Applications>
+    <Application Id="Dusk" Executable="Dusk.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Dusk" Description="A calm, safe shutdown timer: shut down, restart, sleep or sign out after a time, at a time, or when a download finishes."
+                          BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Starts Dusk in the tray at sign-in, only while a repeating schedule is on (Services\Autostart.cs turns it on and off). -->
+        <desktop:Extension Category="windows.startupTask" Executable="Dusk.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="DuskStartup" Enabled="false" DisplayName="Dusk" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
