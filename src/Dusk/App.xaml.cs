@@ -21,6 +21,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        BrandAccent.Follow(this);
 
         // One Dusk at a time: a second launch just brings the first forward.
         _mutex = new Mutex(true, MutexName, out bool first);

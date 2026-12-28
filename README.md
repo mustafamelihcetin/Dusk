@@ -76,7 +76,7 @@ dotnet publish src/Dusk -c Release -r win-x64 --self-contained false -p:PublishS
 | `src/Dusk.Core` | UI-free logic: the countdown state machine, time texts, settings |
 | `src/Dusk` | The WPF app: dial, warning window, tray icon |
 | `tests/Dusk.Tests` | Unit tests for the core |
-| `tools/make-icon.ps1` | Generates the app icon |
+| `src/Dusk/Assets/dusk.svg` | The app icon as vector art |
 
 The interface is in English and Turkish and follows your Windows display language.
 

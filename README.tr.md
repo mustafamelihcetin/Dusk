@@ -77,4 +77,4 @@ dotnet publish src/Dusk -c Release -r win-x64 --self-contained false -p:PublishS
 - `src/Dusk.Core`: Arayüzden bağımsız mantık: geri sayım durum makinesi, Türkçe zaman metinleri (doğru ek: "23:45'te", "07:30'da"), ayarlar.
 - `src/Dusk`: WPF arayüzü (Windows 11 Fluent teması, açık/koyu kip sistemi izler), kadran, uyarı penceresi, simge alanı.
 - `tests/Dusk.Tests`: Çekirdek testleri.
-- `tools/make-icon.ps1`: Uygulama simgesini üretir.
+- `src/Dusk/Assets/dusk.svg`: Uygulama simgesinin vektör kaynağı.
